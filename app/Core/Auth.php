@@ -15,7 +15,7 @@ final class Auth
         if ($identity === '' || $password === '') return false;
 
         $ip = (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown');
-        $identityHash = hash('sha256', mb_strtolower($identity, 'UTF-8'));
+        $identityHash = hash('sha256', strtolower($identity));
 
         $limit = $this->db->prepare(
             'SELECT COUNT(*) FROM login_attempts

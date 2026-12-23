@@ -21,9 +21,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $auth = new Auth($db);
         if ($auth->attempt((string)($_POST['identity'] ?? ''), (string)($_POST['password'] ?? ''))) {
-            (new AuditLog($db))->record('auth.login', 'user', (int)Auth::user()['id']);
-            header('Location: dashboard.php', true, 303);
-            exit;
+            $user = Auth::user();
+            if (($user['role'] ?? '') === 'attendee') {
+                Auth::logout();
+                $error = 'برای ورود معتکفان از مسیر مخصوص استفاده کنید.';
+            } else {
+                (new AuditLog($db))->record('auth.login', 'user', (int)$user['id']);
+                header('Location: dashboard.php', true, 303);
+                exit;
+            }
         }
         $error = 'اطلاعات ورود صحیح نیست یا حساب غیرفعال است.';
     }

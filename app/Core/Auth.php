@@ -12,9 +12,18 @@ final class Auth
     public function attempt(string $identity, string $password): bool
     {
         $identity = trim($identity);
-        if ($identity === '' || $password === '') {
-            return false;
-        }
+        if ($identity === '' || $password === '') return false;
+
+        $ip = (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+        $identityHash = hash('sha256', mb_strtolower($identity, 'UTF-8'));
+
+        $limit = $this->db->prepare(
+            'SELECT COUNT(*) FROM login_attempts
+             WHERE ip_address = :ip AND identity_hash = :identity_hash
+               AND attempted_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE)'
+        );
+        $limit->execute(['ip' => $ip, 'identity_hash' => $identityHash]);
+        if ((int)$limit->fetchColumn() >= 8) return false;
 
         $stmt = $this->db->prepare(
             "SELECT u.id, u.username, u.password_hash, u.is_active, u.must_change_password,
@@ -28,8 +37,13 @@ final class Auth
         $user = $stmt->fetch();
 
         if (!$user || !(bool)$user['is_active'] || !password_verify($password, $user['password_hash'])) {
+            $failed = $this->db->prepare('INSERT INTO login_attempts (ip_address, identity_hash) VALUES (:ip, :identity_hash)');
+            $failed->execute(['ip' => $ip, 'identity_hash' => $identityHash]);
             return false;
         }
+
+        $clear = $this->db->prepare('DELETE FROM login_attempts WHERE ip_address = :ip AND identity_hash = :identity_hash');
+        $clear->execute(['ip' => $ip, 'identity_hash' => $identityHash]);
 
         Security::regenerateSession();
         $_SESSION['user'] = [
@@ -67,6 +81,4 @@ final class Auth
         }
         session_destroy();
     }
-
-    private function __constructDummy() {}
 }

@@ -6,6 +6,9 @@ $configPath = $root . '/config.php';
 $lockPath = $root . '/storage/installed.lock';
 $errors = [];
 $done = false;
+session_name('etekafyar_installer');
+session_start();
+if (empty($_SESSION['_install_csrf'])) $_SESSION['_install_csrf'] = bin2hex(random_bytes(32));
 
 if (is_file($configPath) || is_file($lockPath)) {
     http_response_code(403);
@@ -13,6 +16,10 @@ if (is_file($configPath) || is_file($lockPath)) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!is_string($_POST['_csrf'] ?? null) || !hash_equals((string)$_SESSION['_install_csrf'], (string)$_POST['_csrf'])) {
+        http_response_code(419);
+        exit('درخواست نصب معتبر نیست. صفحه را تازه‌سازی کنید.');
+    }
     $host = trim((string)($_POST['db_host'] ?? ''));
     $port = (int)($_POST['db_port'] ?? 3306);
     $name = trim((string)($_POST['db_name'] ?? ''));
@@ -100,6 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php else: ?>
 <?php foreach ($errors as $error): ?><p role="alert" style="color:#a22"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p><?php endforeach; ?>
 <form method="post" autocomplete="off">
+<input type="hidden" name="_csrf" value="<?= htmlspecialchars((string)$_SESSION['_install_csrf'], ENT_QUOTES, 'UTF-8') ?>">
 <h2>پایگاه داده</h2>
 <label>میزبان <input name="db_host" required value="<?= htmlspecialchars((string)($_POST['db_host'] ?? 'localhost'), ENT_QUOTES, 'UTF-8') ?>"></label>
 <label>پورت <input name="db_port" type="number" value="3306" required></label>

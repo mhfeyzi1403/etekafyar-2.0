@@ -87,6 +87,7 @@ CREATE TABLE IF NOT EXISTS attendees (
   period_id BIGINT UNSIGNED NOT NULL,
   mosque_id BIGINT UNSIGNED NOT NULL,
   user_id BIGINT UNSIGNED NULL,
+  group_id BIGINT UNSIGNED NULL,
   first_name VARCHAR(100) NOT NULL,
   last_name VARCHAR(120) NOT NULL,
   father_name VARCHAR(100) NULL,
@@ -150,7 +151,6 @@ CREATE TABLE IF NOT EXISTS attendee_groups (
   CONSTRAINT fk_group_creator FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-ALTER TABLE attendees ADD COLUMN IF NOT EXISTS group_id BIGINT UNSIGNED NULL;
 ALTER TABLE attendees ADD CONSTRAINT fk_attendee_group FOREIGN KEY (group_id) REFERENCES attendee_groups(id) ON DELETE SET NULL;
 
 CREATE TABLE IF NOT EXISTS attendance_logs (

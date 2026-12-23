@@ -18,7 +18,7 @@ final class Security
         return (string)$_SESSION['_csrf'];
     }
 
-    public static function verifyCsrf(?string $token): bool
+    public static function verifyCsrf(mixed $token): bool
     {
         return is_string($token)
             && isset($_SESSION['_csrf'])

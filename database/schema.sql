@@ -93,7 +93,7 @@ CREATE TABLE IF NOT EXISTS attendees (
   father_name VARCHAR(100) NULL,
   national_id VARCHAR(20) NULL,
   mobile VARCHAR(20) NULL,
-  registration_status ENUM('pre_registered','approved','under_review','cancelled') NOT NULL DEFAULT 'under_review',
+  registration_status ENUM('pre_registered','approved','under_review','waitlisted','cancelled') NOT NULL DEFAULT 'under_review',
   deleted_at DATETIME NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
@@ -446,5 +446,44 @@ CREATE TABLE IF NOT EXISTS backup_records (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_backup_creator FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+INSERT IGNORE INTO permissions (code, title) VALUES
+('attendees.view', 'مشاهده پرونده معتکفان'),
+('attendees.create', 'ثبت‌نام معتکف'),
+('attendees.update', 'ویرایش پرونده معتکف'),
+('attendees.delete', 'حذف نرم پرونده'),
+('attendance.record', 'ثبت ورود و خروج'),
+('periods.manage', 'مدیریت دوره‌ها'),
+('mosques.manage', 'مدیریت مساجد'),
+('food.manage', 'مدیریت تغذیه'),
+('food.survey.manage', 'مدیریت نظرسنجی غذا'),
+('food.survey.aggregate', 'مشاهده آمار تجمیعی نظرسنجی'),
+('food.survey.submit', 'ثبت نظرسنجی غذا'),
+('payments.manage', 'مدیریت پرداخت‌ها'),
+('messages.use', 'استفاده از پیام‌رسان'),
+('announcements.manage', 'مدیریت اطلاعیه‌ها'),
+('support.manage', 'مدیریت درخواست‌ها'),
+('reports.view', 'مشاهده گزارش‌ها');
+
+INSERT IGNORE INTO role_permissions (role_id, permission_id)
+SELECT r.id, p.id FROM roles r JOIN permissions p
+WHERE r.code = 'mosque_manager'
+  AND p.code IN ('attendees.view','attendees.create','attendees.update','attendees.delete','attendance.record','food.manage','food.survey.aggregate','payments.manage','messages.use','announcements.manage','support.manage','reports.view');
+
+INSERT IGNORE INTO role_permissions (role_id, permission_id)
+SELECT r.id, p.id FROM roles r JOIN permissions p
+WHERE r.code = 'operator'
+  AND p.code IN ('attendees.view','attendees.create','attendees.update','attendance.record','messages.use');
+
+INSERT IGNORE INTO role_permissions (role_id, permission_id)
+SELECT r.id, p.id FROM roles r JOIN permissions p
+WHERE r.code = 'food_manager'
+  AND p.code IN ('food.manage','food.survey.aggregate','messages.use','reports.view');
+
+INSERT IGNORE INTO role_permissions (role_id, permission_id)
+SELECT r.id, p.id FROM roles r JOIN permissions p
+WHERE r.code = 'attendee'
+  AND p.code IN ('food.survey.submit','messages.use');
 
 SET FOREIGN_KEY_CHECKS = 1;

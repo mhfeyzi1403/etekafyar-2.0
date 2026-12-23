@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /*
- * Copy to config.php outside the public web root where possible.
+ * Copy to config.php in the project root.
  * Never commit real credentials.
  */
 return [
@@ -12,7 +12,7 @@ return [
         'base_url' => '',
         'debug' => false,
         'timezone' => 'Asia/Tehran',
-        'installed_lock' => dirname(__DIR__) . '/storage/installed.lock',
+        'installed_lock' => __DIR__ . '/storage/installed.lock',
     ],
     'database' => [
         'host' => '127.0.0.1',

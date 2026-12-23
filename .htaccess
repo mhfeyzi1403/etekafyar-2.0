@@ -3,7 +3,8 @@ DirectoryIndex public/index.php
 
 <IfModule mod_rewrite.c>
 RewriteEngine On
-RewriteRule ^(app|database|docs|installer|storage|vendor)(/|$) - [F,L,NC]
+# Installer is self-locking after first successful setup.
+RewriteRule ^(app|database|docs|storage|vendor)(/|$) - [F,L,NC]
 RewriteRule ^(config\.php|config\.example\.php|composer\.(json|lock)|\.env|README\.md)$ - [F,L,NC]
 RewriteCond %{REQUEST_URI} !^/public/
 RewriteRule ^(.*)$ public/$1 [L]

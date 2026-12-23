@@ -99,13 +99,14 @@ final class RegistrationService
                      FROM attendees
                      WHERE period_id = :period AND mosque_id = :mosque AND deleted_at IS NULL
                        AND first_name = :first AND last_name = :last
-                       AND ((:national_id <> "" AND national_id = :national_id)
-                         OR (:mobile <> "" AND mobile = :mobile))
+                       AND ((:nid_nonempty <> "" AND national_id = :nid_match)
+                         OR (:mobile_nonempty <> "" AND mobile = :mobile_match))
                      LIMIT 5'
                 );
                 $duplicate->execute([
                     'period' => $periodId, 'mosque' => $mosqueId, 'first' => $first, 'last' => $last,
-                    'national_id' => $nationalId, 'mobile' => $mobile,
+                    'nid_nonempty' => $nationalId, 'nid_match' => $nationalId,
+                    'mobile_nonempty' => $mobile, 'mobile_match' => $mobile,
                 ]);
                 $matches = $duplicate->fetchAll();
                 if ($matches) $duplicates[] = ['person' => $first . ' ' . $last, 'matches' => $matches];
